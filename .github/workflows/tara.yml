@@ -1,0 +1,51 @@
+name: Perplexity taraması
+
+# Yalnızca elle başlatılır: Actions > Perplexity taraması > Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      donem:
+        description: "Taranacak dönem"
+        type: choice
+        options: [day, week, month]
+        default: week
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perplexity-taramasi
+  cancel-in-progress: false
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements.txt
+      - name: Taramayı çalıştır
+        id: tara
+        env:
+          DONEM: ${{ inputs.donem }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+        run: python -m radar.run
+      - name: Sonuçları commit'le
+        # Filtre hata verse de toplanan haberler kaybolmasın; koşu yine kırmızı biter
+        if: ${{ success() || (failure() && steps.tara.conclusion == 'failure') }}
+        run: |
+          git config user.name "perplexity-radar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ docs/
+          if git diff --staged --quiet; then
+            echo "Değişiklik yok"
+            exit 0
+          fi
+          git commit -m "Tarama: $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push || (git pull --rebase && git push)
