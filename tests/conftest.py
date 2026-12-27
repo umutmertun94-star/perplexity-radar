@@ -68,3 +68,41 @@ def ag(monkeypatch):
     monkeypatch.setattr(requests, "post", a.post)
     monkeypatch.setattr(perplexity.time, "sleep", lambda s: None)
     return a
+
+
+@pytest.fixture
+def kosu(ag, monkeypatch, tmp_path):
+    """run.main'i geçici dosyalarla çalıştırır. kosu(sonuclar) -> çıkış kodu."""
+    from radar import run
+
+    for ad, dosya in (("DATA_FILE", "items.json"), ("ELENEN_FILE", "elenenler.json"), ("KOSU_FILE", "kosu.json")):
+        monkeypatch.setattr(core, ad, tmp_path / dosya)
+    if hasattr(run, "sayfa"):
+        monkeypatch.setattr(run.sayfa, "DOCS", tmp_path / "docs")
+    monkeypatch.setenv("PERPLEXITY_API_KEY", "pplx-gizli")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "ant-gizli")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "ozet.md"))
+    monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+    monkeypatch.delenv("DONEM", raising=False)
+
+    class K:
+        dizin = tmp_path
+
+        def __call__(self, sonuclar, donem="week"):
+            monkeypatch.setenv("DONEM", donem)
+            ilk = {"n": 0}
+
+            def _pplx(g):                      # bütün sonuçlar ilk sorgudan gelir
+                ilk["n"] += 1
+                return Yanit(200, {"results": sonuclar if ilk["n"] == 1 else []})
+            ag.pplx = _pplx
+            ag.llm_istek.clear()
+            ag.pplx_istek.clear()
+            return run.main()
+
+        def oku(self, ad):
+            return json.loads((tmp_path / ad).read_text(encoding="utf-8"))
+
+        def ozet(self):
+            return (tmp_path / "ozet.md").read_text(encoding="utf-8")
+    return K()
