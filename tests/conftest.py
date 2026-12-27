@@ -77,8 +77,7 @@ def kosu(ag, monkeypatch, tmp_path):
 
     for ad, dosya in (("DATA_FILE", "items.json"), ("ELENEN_FILE", "elenenler.json"), ("KOSU_FILE", "kosu.json")):
         monkeypatch.setattr(core, ad, tmp_path / dosya)
-    if hasattr(run, "sayfa"):
-        monkeypatch.setattr(run.sayfa, "DOCS", tmp_path / "docs")
+    monkeypatch.setattr(run.sayfa, "DOCS", tmp_path / "docs")
     monkeypatch.setenv("PERPLEXITY_API_KEY", "pplx-gizli")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "ant-gizli")
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "ozet.md"))

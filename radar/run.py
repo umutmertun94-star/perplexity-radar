@@ -7,10 +7,10 @@ import sys
 
 import yaml
 
-from . import core, perplexity
+from . import core, perplexity, sayfa
+from .sayfa import DONEM_AD
 
 KOPYA_GUN = 30          # kopya kontrolünün baktığı süre; koşular arasında haftalar geçebilir
-DONEM_AD = {"day": "son 1 gün", "week": "son 1 hafta", "month": "son 1 ay"}
 
 
 def ayarlar() -> dict:
@@ -104,6 +104,7 @@ def main() -> int:
         "sorgular": stat["sorgular"],
     }
     core.kosu_ozeti_kaydet(kayit)
+    sayfa.write_dashboard(existing, kayit)
     tablo = ozet_tablosu(kayit)
     print(tablo + f"\nDepoda {n_buyuk} büyük gelişme")
     ozete_yaz(tablo)
