@@ -1,0 +1,105 @@
+# ============================================================
+# Perplexity Radarı: sorgular ve kurallar
+# Kod değiştirmeden sorgu eklemek ya da çıkarmak için `sorgular` listesini düzenleyin.
+#   q:        arama metni (düz cümle; site: ve OR gibi Google işleçleri yok)
+#   kategori: radar/core.py içindeki CATEGORY_LABELS anahtarlarından biri
+#   ulke:     isteğe bağlı, iki harfli ülke kodu
+#   alanlar:  isteğe bağlı, aramayı bu alan adlarıyla sınırlar
+# Her sorgu koşu başına bir istektir (0,005 USD).
+# ============================================================
+
+kurallar:
+  yanki_esik: 4            # aynı haberi en az bu kadar farklı site yazdıysa "büyük gelişme"
+  gundem_kategoriler: [yapay-zeka, siber-guvenlik, kuantum, genel-bt, gundem]
+
+sorgular:
+  # Merkez bankaları ve uluslararası kuruluşlar
+  - {q: "central bank artificial intelligence announcement", kategori: merkez-bankaciligi}
+  - {q: "central bank governor speech artificial intelligence", kategori: merkez-bankaciligi}
+  - {q: "central bank in-house AI platform staff supervision tool", kategori: merkez-bankaciligi}
+  - {q: "BIS IMF FSB artificial intelligence financial stability report", kategori: merkez-bankaciligi}
+  - {q: "IMF working paper central banks artificial intelligence", kategori: merkez-bankaciligi}
+  # Siber güvenlik
+  - {q: "financial regulator warns banks AI-powered cyberattacks", kategori: siber-guvenlik}
+  - {q: "bank cyberattack services suspended", kategori: siber-guvenlik}
+  - {q: "payment system operator cyberattack data leak", kategori: siber-guvenlik}
+  - {q: "critical vulnerability actively exploited CISA deadline", kategori: siber-guvenlik}
+  # Kuantum
+  - {q: "post-quantum cryptography banks regulator expectations", kategori: kuantum}
+  - {q: "government post-quantum cryptography migration roadmap", kategori: kuantum}
+  # Düzenleme, yapay zekâ ve gündem
+  - {q: "AI Act national implementation regulatory sandbox", kategori: ai-governance}
+  - {q: "AI regulation law government approves", kategori: ai-governance}
+  - {q: "open-weight AI model release enterprise", kategori: yapay-zeka}
+  - {q: "OpenAI Anthropic Google new model release", kategori: gundem}
+  - {q: "global cloud outage", kategori: genel-bt}
+  # Türkiye
+  - {q: "yapay zekâ kanun teklifi TBMM", kategori: ai-governance, ulke: TR}
+  - {q: "yapay zekâ düzenleme Resmî Gazete yönetmelik", kategori: ai-governance, ulke: TR}
+  - {q: "yerli yapay zekâ modeli TÜBİTAK BİLGE", kategori: turkiye, ulke: TR}
+  - {q: "SPK BDDK KVKK yapay zekâ", kategori: turkiye, ulke: TR}
+  - {q: "Siber Güvenlik Başkanlığı duyuru", kategori: turkiye, ulke: TR}
+  - {q: "banka siber saldırı açıklama", kategori: siber-guvenlik, ulke: TR}
+  # Alan adıyla sınırlı aramalar
+  - {q: "artificial intelligence", kategori: merkez-bankaciligi, alanlar: [centralbanking.com]}
+  - {q: "artificial intelligence cyber risk quantum", kategori: merkez-bankaciligi, alanlar: [bis.org]}
+  - {q: "artificial intelligence cybersecurity financial sector", kategori: merkez-bankaciligi, alanlar: [imf.org]}
+
+# Tarihi olmayan sonuçlar yalnızca bu alan adlarında (alt alanlar dahil) ve devlet
+# uzantılarında (gov, gov.tr, gouv.fr, go.jp gibi) tutulur; sayfada "tarih belirsiz" yazar.
+resmi_alanlar:
+  - europa.eu              # ECB, EBA, ESMA, EIOPA, Komisyon
+  - bis.org
+  - imf.org
+  - fsb.org
+  - iosco.org
+  - tbmm.gov.tr
+  - resmigazete.gov.tr
+  - bddk.org.tr
+  # Merkez bankaları (devlet uzantısı kullananlar kural gereği zaten kapsanır)
+  - bankofengland.co.uk
+  - bankofcanada.ca
+  - bundesbank.de
+  - banque-france.fr
+  - bancaditalia.it
+  - bde.es
+  - dnb.nl
+  - nbb.be
+  - oenb.at
+  - centralbank.ie
+  - bportugal.pt
+  - bankofgreece.gr
+  - suomenpankki.fi
+  - riksbank.se
+  - norges-bank.no
+  - nationalbanken.dk
+  - snb.ch
+  - cnb.cz
+  - nbp.pl
+  - mnb.hu
+  - bnr.ro
+  - boj.or.jp
+  - bok.or.kr
+  - rbi.org.in
+  - bot.or.th
+  - sbp.org.pk
+  - cbr.ru
+  - nationalbank.kz
+  - boi.org.il
+  - centralbank.ae
+  - cbe.org.eg
+  - resbank.co.za
+  - banxico.org.mx
+  - bcentral.cl
+  - newyorkfed.org
+  - bostonfed.org
+  - philadelphiafed.org
+  - clevelandfed.org
+  - richmondfed.org
+  - atlantafed.org
+  - chicagofed.org
+  - stlouisfed.org
+  - minneapolisfed.org
+  - kansascityfed.org
+  - dallasfed.org
+  - frbsf.org
